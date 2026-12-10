@@ -28,6 +28,7 @@ import forensics_engine
 import meshtastic_engine
 import grimoire_engine
 import adsb_engine
+import recon_engine
 FAMILIAR = {'name': 'Familiar', 'level': 3, 'xp': 450, 'next_xp': 1000, 'mood': 'PASSIVE', 'title': '🔮 Magia Familiar', 'deauth_bursts': 42, 'achievements': ['⚡ Dashboard Online', '📡 Wi-Fi Recon Ready'], 'last_event': 'Magia dashboard online.'}
 TITLES = {1: '🪄 Apprentice', 2: '✨ Conjurer', 3: '🔮 Magia Familiar', 4: '🌙 Sorcerer', 5: '👑 Archmage'}
 START_TIME = time.time()
@@ -503,6 +504,14 @@ class MagiaHandler(SimpleHTTPRequestHandler):
                         'mdns_ok': True, 'svg': svg_data})
         elif self.path.startswith('/api/grimoire/state'):
             self._json(grimoire_engine.get_game_state())
+        elif self.path == '/api/recon/full_scan':
+            self._json(recon_engine.get_state())
+        elif self.path.startswith('/api/recon/full_scan/start'):
+            from urllib.parse import urlparse, parse_qs
+            qs = parse_qs(urlparse(self.path).query)
+            iface = qs.get('iface', ['wlan0'])[0]
+            threading.Thread(target=recon_engine.run_full_recon_background, args=(iface,), daemon=True).start()
+            self._json({'status': 'started'})
         else:
             super().do_GET()
 
