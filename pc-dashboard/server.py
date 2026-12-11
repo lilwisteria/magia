@@ -1103,7 +1103,10 @@ def run(host='127.0.0.1', port=8080, token=None):
 
     try:
         server = ThreadedHTTP((host, port), MagiaHandler)
-        server.serve_forever()
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            print("\n[Magia] Sunucu kapatiliyor...")
     finally:
         _stop_mdns()
 

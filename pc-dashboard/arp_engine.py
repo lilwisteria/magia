@@ -37,7 +37,7 @@ def get_mac_vendor(mac: str) -> str:
         if p3 in MAC_VENDORS:
             return MAC_VENDORS[p3]
     if is_randomized_mac(clean_mac):
-        return 'Mobil Cihaz (Gizli/Random MAC)'
+        return 'Mobile Device (Private/Random MAC)'
     return 'LAN Device'
 
 def get_active_interfaces() -> list:
